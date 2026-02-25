@@ -1,0 +1,46 @@
+{
+  "GCKN-938274": {
+    "status": "Em rota de entrega",
+    "eta": "Hoje, 18:30",
+    "from": "Guarulhos/SP",
+    "to": "Campinas/SP",
+    "updatedAt": "22/02/2026 21:20",
+    "address": "Campinas, SP",
+    "addressResolved": "Campinas, SP, Brasil",
+    "position": { "lat": -22.9056, "lng": -47.0608 },
+    "events": [
+      { "title": "Coletado", "sub": "Coleta realizada no remetente", "time": "09:12" },
+      { "title": "Em transferência", "sub": "Saiu do centro de distribuição", "time": "12:40" },
+      { "title": "Em rota de entrega", "sub": "Motorista em rota", "time": "15:05" }
+    ]
+  },
+  "TVS-123456": {
+    "status": "Em transferência",
+    "eta": "Amanhã, 14:00",
+    "from": "São Paulo/SP",
+    "to": "Sorocaba/SP",
+    "updatedAt": "22/02/2026 20:05",
+    "address": "Sorocaba, SP",
+    "addressResolved": "Sorocaba, SP, Brasil",
+    "position": { "lat": -23.5015, "lng": -47.4526 },
+    "events": [
+      { "title": "Coleta agendada", "sub": "Aguardando retirada", "time": "08:00" },
+      { "title": "Coletado", "sub": "Coleta confirmada", "time": "10:18" },
+      { "title": "Em transferência", "sub": "Processando rota", "time": "16:40" }
+    ]
+  },
+  "TRN-777888": {
+    "status": "Coletado",
+    "eta": "Em até 2 dias úteis",
+    "from": "Rio de Janeiro/RJ",
+    "to": "Belo Horizonte/MG",
+    "updatedAt": "22/02/2026 19:12",
+    "address": "",
+    "addressResolved": "",
+    "position": null,
+    "events": [
+      { "title": "Coleta agendada", "sub": "Coleta confirmada no remetente", "time": "11:30" },
+      { "title": "Coletado", "sub": "Objeto coletado e preparado para envio", "time": "14:10" }
+    ]
+  }
+}

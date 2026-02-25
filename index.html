@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Transvias Transporte — Rastreio</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root{
+      --bg:#071425;
+      --card:#0b1f36;
+      --muted:#8ea6c7;
+      --text:#eaf2ff;
+      --accent:#29b6f6;
+      --accent2:#00e5a8;
+      --danger:#ff5a7a;
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(41,182,246,.18), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, rgba(0,229,168,.16), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{max-width:1080px;margin:0 auto;padding:18px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      padding:16px 16px;
+      background: rgba(11,31,54,.78);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;flex:none;
+      box-shadow: 0 10px 22px rgba(0,229,168,.15);
+      display:grid;place-items:center;
+    }
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .title{min-width:0}
+    .title h1{margin:0;font-size:15px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .title p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.25}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start}
+      .title h1{white-space:normal}
+    }
+
+    .card{
+      background: rgba(11,31,54,.78);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .card-head{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
+    }
+    .card-head h2{margin:0;font-size:13px}
+    .card-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.35}
+    .card-body{padding:14px}
+
+    .row{display:flex;gap:10px;align-items:center}
+    input{
+      width:100%;
+      padding:12px 12px;
+      border-radius: 14px;
+      outline:none;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(7,20,37,.65);
+      color: var(--text);
+      font-size:14px;
+    }
+    input::placeholder{color: rgba(142,166,199,.85)}
+    button{
+      padding:12px 14px;
+      border-radius: 14px;
+      border:0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color:#04111e;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow: 0 12px 24px rgba(41,182,246,.18);
+      transition: transform .12s ease, filter .12s ease;
+      white-space:nowrap;
+    }
+    button:hover{transform: translateY(-1px); filter: brightness(1.05)}
+    button:active{transform: translateY(0px)}
+    .badge{
+      font-size:12px;
+      color: rgba(234,242,255,.9);
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(41,182,246,.12);
+      border:1px solid rgba(41,182,246,.25);
+      white-space:nowrap;
+    }
+    .toast{
+      margin-top:12px;
+      padding:12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .toast.error{
+      border-color: rgba(255,90,122,.35);
+      background: rgba(255,90,122,.10);
+      color: rgba(255,210,220,.95);
+    }
+    .toast.ok{
+      border-color: rgba(0,229,168,.35);
+      background: rgba(0,229,168,.10);
+      color: rgba(210,255,243,.95);
+    }
+
+    .status{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 420px){
+      .status{grid-template-columns:1fr}
+    }
+    .stat{
+      padding:12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .stat .k{color: var(--muted); font-size:12px}
+    .stat .v{margin-top:6px; font-size:13px; font-weight:800}
+
+    .timeline{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+    .event{
+      padding:12px;border-radius:16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      display:flex; gap:12px;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;margin-top:4px;flex:none;
+      background: var(--accent2);
+      box-shadow: 0 0 0 6px rgba(0,229,168,.12);
+    }
+    .event .meta{flex:1}
+    .event .meta .t{font-weight:900;font-size:13px}
+    .event .meta .s{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
+    .event .time{color:var(--muted);font-size:12px;white-space:nowrap}
+
+    .map-head{
+      padding:14px 14px 0;
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    }
+    .map-head h2{margin:0;font-size:13px}
+    .map-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.35}
+    .map-wrap{padding:14px}
+    #map{
+      height: 520px;
+      width:100%;
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+    @media (max-width: 980px){ #map{height: 420px} }
+    @media (max-width: 420px){ #map{height: 360px} }
+
+    .hidden{display:none!important}
+    footer{
+      margin:14px 0 0;
+      color: rgba(142,166,199,.75);
+      font-size:12px;
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <img src="logo.png" alt="Transvias Transporte">
+        </div>
+        <div class="title">
+          <h1>Transvias Transporte — Rastreio</h1>
+          <p>Digite seu código para ver status e localização aproximada.</p>
+        </div>
+      </div>
+      <span class="badge" id="lastUpdate">Última atualização: —</span>
+    </header>
+
+    <main class="grid">
+      <!-- esquerda -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Consultar rastreio</h2>
+            <p>Informe o código de rastreio enviado pela Transvias.</p>
+          </div>
+          <span class="badge">ONLINE</span>
+        </div>
+
+        <div class="card-body">
+          <div class="row">
+            <input id="codeInput" placeholder="Ex.: GTI-938274" autocomplete="off" />
+            <button id="trackBtn">Rastrear</button>
+          </div>
+
+          <div id="msg" class="toast">Digite o código e clique em <b>Rastrear</b>.</div>
+
+          <div id="results" class="hidden">
+            <div class="status">
+              <div class="stat">
+                <div class="k">Status</div>
+                <div class="v" id="stStatus">—</div>
+              </div>
+              <div class="stat">
+                <div class="k">Previsão</div>
+                <div class="v" id="stEta">—</div>
+              </div>
+              <div class="stat">
+                <div class="k">Origem</div>
+                <div class="v" id="stFrom">—</div>
+              </div>
+              <div class="stat">
+                <div class="k">Destino</div>
+                <div class="v" id="stTo">—</div>
+              </div>
+            </div>
+
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- direita -->
+      <section class="card">
+        <div class="map-head">
+          <div>
+            <h2>Localização aproximada</h2>
+            <p>Posição estimada conforme a última atualização do rastreio.</p>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <div id="mapEmpty" class="toast">
+            O mapa aparece após consultar um código válido.
+          </div>
+          <div id="mapWrap" class="hidden">
+            <div id="map"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Transvias Transporte ©</footer>
+  </div>
+
+  <script>
+    // ==========================
+    // CONFIG: dados locais
+    // ==========================
+    // data.json fica na MESMA pasta do index.html
+    const DATA_URL = "./data.json";
+
+    const $ = (id) => document.getElementById(id);
+    function normalizeCode(code){ return String(code || "").trim().toUpperCase(); }
+    function escapeHtml(str){
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function setMessage(text, kind){
+      const el = $("msg");
+      el.innerHTML = text;
+      el.className = "toast " + (kind || "");
+    }
+
+    async function fetchDB(){
+      const res = await fetch(DATA_URL, { cache:"no-store" });
+      if (!res.ok) throw new Error("Não consegui ler o data.json (" + res.status + ")");
+      return await res.json();
+    }
+
+    // ==========================
+    // MAPA (Leaflet)
+    // ==========================
+    let map, truckMarker, initedMap = false;
+
+    function initMapIfNeeded(){
+      if (initedMap) return;
+      initedMap = true;
+
+      map = L.map("map", { zoomControl: true }).setView([-23.5505, -46.6333], 5);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(map);
+
+      const truckIcon = L.divIcon({
+        className: "",
+        html: `
+          <div style="
+            width:44px;height:44px;border-radius:16px;
+            background: linear-gradient(135deg, rgba(41,182,246,.95), rgba(0,229,168,.95));
+            display:grid;place-items:center;
+            box-shadow: 0 14px 30px rgba(0,0,0,.35);
+            border:1px solid rgba(255,255,255,.25);
+          "><span style="font-size:18px">🚚</span></div>
+        `,
+        iconSize:[44,44],
+        iconAnchor:[22,22]
+      });
+
+      truckMarker = L.marker([-23.5505, -46.6333], { icon: truckIcon }).addTo(map);
+    }
+
+    // ✅ FIX mapa branco: recalcula tamanho depois de mostrar
+    function fixLeafletAfterShow(){
+      if (!map) return;
+      setTimeout(() => {
+        map.invalidateSize(true);
+      }, 150);
+    }
+
+    function updateMap(position, addressText){
+      initMapIfNeeded();
+      if (!position) return;
+
+      const lat = Number(position.lat);
+      const lng = Number(position.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+      map.invalidateSize(true); // ✅ reforço
+      truckMarker.setLatLng([lat, lng]);
+      map.setView([lat, lng], 13, { animate:true });
+
+      const label = addressText ? escapeHtml(addressText) : `Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)}`;
+      truckMarker.bindPopup(`<b>Localização aproximada</b><br>${label}`);
+    }
+
+    // ==========================
+    // UI
+    // ==========================
+    function setStats(data){
+      $("stStatus").textContent = data.status || "—";
+      $("stEta").textContent = data.eta || "—";
+      $("stFrom").textContent = data.from || "—";
+      $("stTo").textContent = data.to || "—";
+      $("lastUpdate").textContent = "Última atualização: " + (data.updatedAt || "—");
+    }
+
+    function renderTimeline(events){
+      const tl = $("timeline");
+      tl.innerHTML = "";
+
+      const arr = Array.isArray(events) ? events : [];
+      if (arr.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "toast";
+        empty.textContent = "Sem eventos disponíveis para este código.";
+        tl.appendChild(empty);
+        return;
+      }
+
+      for (const ev of arr){
+        const row = document.createElement("div");
+        row.className = "event";
+        row.innerHTML = `
+          <div class="dot"></div>
+          <div class="meta">
+            <div class="t">${escapeHtml(ev.title || "")}</div>
+            <div class="s">${escapeHtml(ev.sub || "")}</div>
+          </div>
+          <div class="time">${escapeHtml(ev.time || "")}</div>
+        `;
+        tl.appendChild(row);
+      }
+    }
+
+    async function handleTrack(){
+      const code = $("codeInput").value.trim();
+      if (!code){
+        setMessage("Digite um código de rastreio para consultar.", "error");
+        $("results").classList.add("hidden");
+        $("mapWrap").classList.add("hidden");
+        $("mapEmpty").classList.remove("hidden");
+        setStats({});
+        renderTimeline([]);
+        return;
+      }
+
+      $("trackBtn").disabled = true;
+      $("trackBtn").textContent = "Buscando…";
+      setMessage("Consultando rastreio…", "");
+
+      try{
+        const DB = await fetchDB();
+        const key = normalizeCode(code);
+        const data = DB?.[key];
+
+        if (!data) throw new Error("Código não encontrado. Verifique e tente novamente.");
+
+        $("results").classList.remove("hidden");
+        $("mapWrap").classList.remove("hidden");
+        $("mapEmpty").classList.add("hidden");
+
+        initMapIfNeeded();
+        fixLeafletAfterShow();
+
+        setStats(data);
+        renderTimeline(data.events);
+
+        const addr = data.addressResolved || data.address || "";
+        if (data.position) updateMap(data.position, addr);
+
+        setMessage("Rastreio atualizado com sucesso.", "ok");
+      }catch(err){
+        $("results").classList.add("hidden");
+        $("mapWrap").classList.add("hidden");
+        $("mapEmpty").classList.remove("hidden");
+
+        setStats({});
+        renderTimeline([]);
+        setMessage(err?.message || "Não foi possível consultar agora.", "error");
+      }finally{
+        $("trackBtn").disabled = false;
+        $("trackBtn").textContent = "Rastrear";
+      }
+    }
+
+    $("trackBtn").addEventListener("click", handleTrack);
+    $("codeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleTrack();
+    });
+
+    // Preenche via URL: ?code=GTI-938274
+    (function preloadFromUrl(){
+      const params = new URLSearchParams(location.search);
+      const c = params.get("code");
+      if (c) $("codeInput").value = c;
+    })();
+  </script>
+</body>
+</html>
